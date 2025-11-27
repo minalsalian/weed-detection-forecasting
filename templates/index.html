@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weed Detection App with Forecasting</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f5f5f5; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; border-bottom: 3px solid #27ae60; padding-bottom: 10px; }
+        .form-group { margin: 20px 0; }
+        input[type="file"] { padding: 10px; }
+        button { background-color: #27ae60; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #229954; }
+        .result-section { margin-top: 30px; padding: 20px; background-color: #ecf0f1; border-radius: 4px; }
+        .detection-box { background-color: #fff; padding: 15px; margin: 10px 0; border-left: 4px solid #3498db; border-radius: 4px; }
+        .forecast-box { background-color: #fff; padding: 15px; margin: 10px 0; border-left: 4px solid #e74c3c; border-radius: 4px; }
+        .no-detections { color: #e67e22; font-weight: bold; padding: 15px; background-color: #fdebd0; border-radius: 4px; }
+        .forecast-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .forecast-table th, .forecast-table td { padding: 10px; text-align: left; border-bottom: 1px solid #bdc3c7; }
+        .forecast-table th { background-color: #34495e; color: white; }
+        .forecast-table tr:hover { background-color: #f9f9f9; }
+        .growth-positive { color: #e74c3c; font-weight: bold; }
+        img { max-width: 100%; height: auto; border-radius: 4px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🌿Weed Detection</h1>
+        
+        <div class="form-group">
+            <form method="POST" enctype="multipart/form-data">
+                <input type="file" name="file" required accept="image/*">
+                <button type="submit">Detect & Forecast Weeds</button>
+            </form>
+        </div>
+
+        {% if result_img %}
+        <div class="result-section">
+            <h2>📊 Detection Results</h2>
+            
+            {% if detections %}
+            <div class="detection-box">
+                <h3>Detected Weeds:</h3>
+                <table class="forecast-table">
+                    <tr>
+                        <th>Weed Species</th>
+                        <th>Count Today</th>
+                    </tr>
+                    {% for cls_name, count in detections.items() %}
+                    <tr>
+                        <td><strong>{{ cls_name | title }}</strong></td>
+                        <td>{{ count }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            {% endif %}
+            
+            {% if forecast_data %}
+            <div class="forecast-box">
+                <h3>📈 5-Day Growth Forecast</h3>
+                <p><em>Based on species-specific growth rates, here's the predicted weed population in 5 days:</em></p>
+                <table class="forecast-table">
+                    <tr>
+                        <th>Weed Species</th>
+                        <th>Today</th>
+                        <th>In 5 Days (Predicted)</th>
+                        <th>Growth %</th>
+                    </tr>
+                    {% for cls_name, forecast in forecast_data.items() %}
+                    <tr>
+                        <td><strong>{{ cls_name | title }}</strong></td>
+                        <td>{{ forecast.today }}</td>
+                        <td class="growth-positive">{{ forecast.future }}</td>
+                        <td class="growth-positive">+{{ forecast.growth_pct }}%</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            {% endif %}
+            
+            <h3>🖼️ Annotated Image</h3>
+            <img src="{{ url_for('static', filename=result_img) }}?t={{ range(1, 1000000) | random }}" alt="Detection Result">
+        </div>
+        
+        {% elif no_detections is defined and no_detections %}
+        <div class="result-section">
+            <h2>📊 Detection Results</h2>
+            <div class="no-detections">
+                ❌ No weeds detected in the image. The model did not identify any target objects.
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</body>
+</html>
