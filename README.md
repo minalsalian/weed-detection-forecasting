@@ -67,7 +67,7 @@ weed_detection_app/
 
 ⚙️ Installation
 1. Clone the Repository
-git clone https://github.com/YOUR-USERNAME/weed-detection-forecasting.git
+git clone https://github.com/minalsalian/weed-detection-forecasting.git
 cd weed-detection-forecasting
 
 2. Create Virtual Environment
